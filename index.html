@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>testa ai rs</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            color: white;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 1s ease-in-out;
+            max-width: 600px;
+            width: 90%;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .buttons {
+            margin: 20px 0;
+        }
+        button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            margin: 0 10px;
+        }
+        button:hover {
+            background: #ff5252;
+            transform: scale(1.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        #catImage {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .loading {
+            display: none;
+            margin-top: 20px;
+            font-size: 1.1em;
+            animation: pulse 1s infinite;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>testa ai rs</h1>
+        <p>Clique no botão</p>
+        <div class="buttons">
+            <button onclick="mostrarGatinho()">nao clica aqui</button>
+            <button onclick="limparImagem()">nao clica aq para limpar</button>
+        </div>
+        <div class="loading" id="loading">Carregando surpresa...</div>
+        <img id="catImage" alt="Gatinho fofo">
+    </div>
+
+    <script>
+        let imagensVistas = JSON.parse(localStorage.getItem('imagensVistas')) || [];
+
+        async function mostrarGatinho() {
+            const loading = document.getElementById('loading');
+            const catImage = document.getElementById('catImage');
+            loading.style.display = 'block';
+            catImage.style.display = 'none';
+
+            try {
+                let response = await fetch('https://api.thecatapi.com/v1/images/search');
+                let data = await response.json();
+                let imageUrl = data[0].url;
+                let imageId = data[0].id;
+
+                // Verifica se a imagem já foi vista (evita repetições)
+                if (imagensVistas.includes(imageId)) {
+                    // Tenta novamente até encontrar uma nova
+                    return mostrarGatinho();
+                }
+
+                imagensVistas.push(imageId);
+                localStorage.setItem('imagensVistas', JSON.stringify(imagensVistas));
+
+                catImage.src = imageUrl;
+                catImage.style.display = 'block';
+            } catch (erro) {
+                alert('Erro ao carregar gatinho: ' + erro.message);
+            } finally {
+                loading.style.display = 'none';
+            }
+        }
+
+        function limparImagem() {
+            const catImage = document.getElementById('catImage');
+            catImage.style.display = 'none';
+            catImage.src = '';
+        }
+    </script>
+</body>
+</html>
